@@ -13,22 +13,33 @@ The main component will be a Responsys client written in Scala. On startup, the 
 Note: Not every event will need to be updated in real time on Responsys, so we will have to specify which Processors to run that may be different from. There also may be some extra work needed to add events that have not been created yet.
 
 ##DETAILED DESIGN
-Make a call to Responsys server to authorize and get our endpoint:
-```val response : HttpResponse[String] = Http("https://login5.responsys.net/rest/api/v1.1/auth/token")
-.postForm(Seq("user_name" -> "StravaEngineering", "password" -> "Strive-17-Sprinter", "auth_type" -> "password"))```  
+Make a call to Responsys server to authorize and get our endpoint:  
 
-Send requests   
-* Should we use finagle for this? Or use ScalaJ-HTTP since I planned to integrate it anyway? --discover tradeoffs here  
+    val response : HttpResponse[String] = Http("https://login5.responsys.net/rest/api/v1.1/auth/token")
+    .postForm(Seq("user_name" -> "StravaEngineering", "password" -> "Strive-17-Sprinter", "auth_type" -> "password"))
 
-Token reauthorization  
-if (response.errorCode == NOT AUTHORIZED)
-   getAuthorizationCode
-if (authorize.success)
-retry
+You will get a response of the format:  
 
+    {
+        "authToken": "E8rLedJJWDwLysCyKwznS0FKBTcLDnf0YJaB3PYj6dg-oLQ", 
+        "endPoint": "https://api5-014.responsys.net", 
+        "issuedAt": 1486774334679
+    }
 
-Code snippet of actual call to responsys server (where should I hook that up, how do I integrate that)
+Have authorization token and API endpoint. When batch of changes come in, process them into key value pairs and send them to Responsys.
 
+    val response : HttpResponse[String] = Http("endpoint/rest/api/v1.1/lists/{listName}/listExtensions/{petName}/members").postForm(Seq(<key> -> <value>, <key2> -> <value2>)))
+
+* Thought: Should we use finagle for this? Or use ScalaJ-HTTP since I planned to integrate it anyway? Needs more looking into.
+
+Reauthorize token when two hour expiration limit has elapsed.
+
+    response.onError( resp =>
+        if (resp == AUTHORIZATION_FAILED) {
+            getAuthorizationToken()
+            retryResponsysUpdate()
+
+* Thought: Should we reauthorize before the time is up so requests will never have to fail and retry?
 
 ##CAVEATS
 I am unsure whether or not pulling in `scalaj-http` is the right solution since we already have a loaded networking solution in Finagle. However, there were some intricacies surrounding how Responsys requires the request to be structured that made it difficult to code in Finagle, but extremely easy in `scalaj-http`.
