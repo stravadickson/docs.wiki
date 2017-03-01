@@ -5,25 +5,31 @@ Dickson Lui - dlui@strava.com ; on behalf of Client Platforms - corex@strava.com
 Responsys, which holds a large database table of athlete characteristics used for targeting/marketing purposes, is only updated periodically (once a day). The Einkenni populator currently consumes events from Kafka and updates the Cassandra database in real time. We would like Einkenni to also update our Responsys athlete characteristic tables in real time.
 
 ##MOTIVATION/GOALS
-Currently, the Einkenni . Also, by updating these events in real time, things like trigger e-mails will be much more .
+By updating the Responsys tables in real time, things like trigger e-mails will be possible and much more time-relevant. Also, the Client Platforms team recently integrated Responsys into our mobile clients, which will make targeted and triggered push notifications possible for the Marketing team. There is a lot of overhead saved here because there are no code changes necessary. Any Responsys admin is able to design and create new push notifications in Responsys.
 
 ##OVERVIEW
-The main component will be a Responsys client written in Scala. When the Einkenni populator receives events, . Not every event will need to be updated in real time on Responsys, so we may need 
+The main component will be a Responsys client written in Scala. On startup, the client will first authenticate with the Responsys servers to receive our authentication token (which expires after two hours) and API endpoint. After initialization, the Responsys client is ready to update the Responsys servers. When the Einkenni populator sends a batch of `Change` to the Thrift client, the Responsys client will hook into that same method and also send a batch update on the `athleteId` to Responsys.
+
+Note: Not every event will need to be updated in real time on Responsys, so we will have to specify which Processors to run that may be different from. There also may be some extra work needed to add events that have not been created yet.
 
 ##DETAILED DESIGN
-Get token (put code snippets here)
+Make a call to Responsys server to authorize and get our endpoint:
+`    val response : HttpResponse[String] = Http("https://login5.responsys.net/rest/api/v1.1/auth/token").postForm(Seq("user_name" -> "StravaEngineering", "password" -> "Strive-17-Sprinter", "auth_type" -> "password")).asString`
 Send requests 
 Token reauthorization
-Code snippet of actual call to responsys server
+Code snippet of actual call to responsys server (where do I hook that up)
 
 
 ##CAVEATS
-I am unsure whether or not pulling in `scalaj-http` is the right solution since we already have a loaded networking solution in Finagle. However, there were some intricacies surrounding how Responsys requires the request to be  
+I am unsure whether or not pulling in `scalaj-http` is the right solution since we already have a loaded networking solution in Finagle. However, there were some intricacies surrounding how Responsys requires the request to be structured that made it difficult to code in Finagle, but extremely easy in `scalaj-http`.
 
 ##TESTING
 I don't foresee adding this making a significant impact on other systems. However, we will need to thoroughly test the functioning of the Responsys client, which includes:
 
-* Verifying that refreshing the token works properly 
+* Verify that set-up and authorization works properly
+* Verify that the client is able to send updates to Responsys
+* Verify that the client is able to reauthorize after token has expired, and is able to continue updating Responsys
+* Verify that the changes are reflected in Responsys
 
 ##PRIVACY
 There could be some slight concerns about us hosting all of these athlete characteristics on a marketing platform, but we are already doing it. We just want to keep it updated.
