@@ -21,11 +21,11 @@ Send requests
 * Should we use finagle for this? Or use ScalaJ-HTTP since I planned to integrate it anyway? --discover tradeoffs here  
 
 Token reauthorization  
-```if (response.errorCode == NOT AUTHORIZED)
+if (response.errorCode == NOT AUTHORIZED)
    getAuthorizationCode
 if (authorize.success)
 retry
-```
+
 
 Code snippet of actual call to responsys server (where should I hook that up, how do I integrate that)
 
