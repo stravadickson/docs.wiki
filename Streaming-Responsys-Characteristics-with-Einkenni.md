@@ -15,10 +15,19 @@ Note: Not every event will need to be updated in real time on Responsys, so we w
 ##DETAILED DESIGN
 Make a call to Responsys server to authorize and get our endpoint:
 ```val response : HttpResponse[String] = Http("https://login5.responsys.net/rest/api/v1.1/auth/token")
-.postForm(Seq("user_name" -> "StravaEngineering", "password" -> "Strive-17-Sprinter", "auth_type" -> "password"))```
-Send requests 
-Token reauthorization
-Code snippet of actual call to responsys server (where do I hook that up)
+.postForm(Seq("user_name" -> "StravaEngineering", "password" -> "Strive-17-Sprinter", "auth_type" -> "password"))```  
+
+Send requests   
+* Should we use finagle for this? Or use ScalaJ-HTTP since I planned to integrate it anyway? --discover tradeoffs here  
+
+Token reauthorization  
+```if (response.errorCode == NOT AUTHORIZED)
+   getAuthorizationCode
+if (authorize.success)
+retry
+```
+
+Code snippet of actual call to responsys server (where should I hook that up, how do I integrate that)
 
 
 ##CAVEATS
