@@ -12,15 +12,16 @@ The main component will be a Responsys client written in Scala. On startup, the 
 
 The events that should trigger an update (and the fields that the event should update) to Responsys are:
 * **NEW ATHLETE JOINS STRAVA**  
-Insert a new record into the CONTACT_LIST table and populate the following fields
+Insert a new record into the CONTACT_LIST table and populate the following fields:
     * ATHLETE_ID
     * EMAIL
     * PERMISSION_STATUS
     * FIRST_NAME
     * LAST_NAME
-    * LANG_LOCALE
+    * LANG_LOCALE  
+
 * **USER UPLOADS FIRST ACTIVITY**  
-Insert a new record into the PET (Profile Extension Table) FIRST_UPLOAD_PET and populate the following fields
+Insert a new record into the PET (Profile Extension Table) FIRST_UPLOAD_PET and populate the following fields:
     * FIRST_UPLOAD_DATE
     * FIRST_UPLOAD_ACTIVITY_ID
     * FIRST_UPLOAD_DISTANCE
@@ -32,14 +33,16 @@ Insert a new record into the PET (Profile Extension Table) FIRST_UPLOAD_PET and 
     * FIRST_UPLOAD_DEVICE_ID
     * HAS_GPS
     * HAS_HR
-    * IS_PRIVATE
+    * IS_PRIVATE  
+
 * **PREMIUM STATUS CHANGES**  
 Update the field USER_STATUS in the CONTACT_LIST table. Possible states are:
     * Free
     * Premium
     * Premium_Trial
     * Premium_Trial_Dismissed
-    * Premium_Trial_Offered
+    * Premium_Trial_Offered  
+
 * **LAST TIMESTAMP ACTIVE**  
 Contains a timestamp of the user’s last client activity. This should reflect activity uploads, feed views and activity pageviews, just like in our MAU accounting. The field to be updated is LAST_ACTIVE in the CONTACT_LIST table.
     * Timing: This data doesn’t have to be real-time but can be batched every hour to reduce the number of records we update and how frequently.
@@ -125,4 +128,3 @@ There could be some slight concerns about us hosting all of these athlete charac
 Currently, we are sending out the username and password of our Responsys account in a POST to the Responsys server. Could be an issue. There is an option of using a certificate that we can set up if need be, but client certificates expire, so there's probably some consideration that needs to go into that.
 
 ##DEPLOYMENT AND MONITORING
-??? Question marks. Have never done this before.
