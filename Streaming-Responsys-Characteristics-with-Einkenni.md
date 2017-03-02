@@ -19,6 +19,7 @@ Insert a new record into the CONTACT_LIST table and populate the following field
     * FIRST_NAME
     * LAST_NAME
     * LANG_LOCALE  
+This should hook into AthleteProcessor (? how to distinguish whether this is a new athlete vs a changed athlete ?)  
 
 * **USER UPLOADS FIRST ACTIVITY**  
 Insert a new record into the PET (Profile Extension Table) FIRST_UPLOAD_PET and populate the following fields:
@@ -34,6 +35,7 @@ Insert a new record into the PET (Profile Extension Table) FIRST_UPLOAD_PET and 
     * HAS_GPS
     * HAS_HR
     * IS_PRIVATE  
+This should hook into `LastActivityProcessor` which has a key for the user's first activity (?)  
 
 * **PREMIUM STATUS CHANGES**  
 Update the field USER_STATUS in the CONTACT_LIST table. Possible states are:
@@ -42,10 +44,12 @@ Update the field USER_STATUS in the CONTACT_LIST table. Possible states are:
     * Premium_Trial
     * Premium_Trial_Dismissed
     * Premium_Trial_Offered  
+Don't think these events exist at the moment. AthleteChangedProcessor and PremiumTrialProcessor have some related data, but not quite this data.  
 
 * **LAST TIMESTAMP ACTIVE**  
 Contains a timestamp of the user’s last client activity. This should reflect activity uploads, feed views and activity pageviews, just like in our MAU accounting. The field to be updated is LAST_ACTIVE in the CONTACT_LIST table.
-    * Timing: This data doesn’t have to be real-time but can be batched every hour to reduce the number of records we update and how frequently.
+    * Timing: This data doesn’t have to be real-time but can be batched every hour to reduce the number of records we update and how frequently.  
+Probably will make use of ViewProcessors. 
 
 
 ##DETAILED DESIGN
